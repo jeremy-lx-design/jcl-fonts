@@ -4,7 +4,7 @@
 
 /* Monospace bitmap font, ASCII 32..126. Glyph c: bits + (c - 32) * h * bpr. */
 typedef struct {
-    uint8_t w, h, bpr;
+    uint8_t        w, h, bpr;
     const uint8_t *bits;
 } jcl_font_t;
 
