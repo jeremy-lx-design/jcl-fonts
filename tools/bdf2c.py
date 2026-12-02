@@ -2,7 +2,7 @@
 """Convert Spleen BDF fonts (ASCII 32..126) to a C table for the node UI.
 
 usage: bdf2c.py out.c spleen-8x16.bdf spleen-12x24.bdf ...
-Glyph rows are stored MSB first, ceil(w/8) bytes per row.
+Glyph rows are w bits, MSB first, packed with no padding between rows.
 """
 import re
 import sys
@@ -42,12 +42,11 @@ def main():
         out.write("static const uint8_t %s_bits[] = {\n" % name)
         for c in range(32, 127):
             rows = g.get(c, [0] * h)
-            data = []
-            for r in rows[:h]:
-                data += list(r.to_bytes(bpr, "big"))
+            bits = "".join(format(r >> (bpr * 8 - w), "0%db" % w) for r in rows[:h])
+            data = [int(bits[k : k + 8], 2) for k in range(0, len(bits), 8)]
             out.write("    " + ",".join("0x%02x" % b for b in data) + ", /* %r */\n" % chr(c))
         out.write("};\n")
-        out.write("const jcl_font_t %s = { %d, %d, %d, %s_bits };\n\n" % (name, w, h, bpr, name))
+        out.write("const jcl_font_t %s = { %d, %d, %s_bits };\n\n" % (name, w, h, name))
     print("ok")
 
 
